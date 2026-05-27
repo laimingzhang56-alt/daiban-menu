@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>带班运营服务菜单</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; }
+  .header { background: linear-gradient(135deg, #1a6fb5, #0d4d8a); color: #fff; padding: 20px 24px; }
+  .header h1 { font-size: 20px; font-weight: 600; }
+  .header p { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #e8e8e8; position: sticky; top: 0; z-index: 10; }
+  .tab { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: #1a6fb5; border-bottom-color: #1a6fb5; font-weight: 600; }
+  .section { background: #fff; margin: 10px 0; }
+  .section-title { padding: 14px 16px; font-size: 15px; font-weight: 600; color: #1a6fb5; border-left: 3px solid #1a6fb5; background: #f0f7ff; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .section-title .arrow { font-size: 12px; color: #999; transition: transform 0.2s; }
+  .section-title.collapsed .arrow { transform: rotate(-90deg); }
+  .section-body { padding: 0 16px 14px; }
+  .section-body.hidden { display: none; }
+  .sub-title { font-size: 13px; color: #1a6fb5; font-weight: 600; margin: 12px 0 8px; padding-left: 8px; border-left: 2px solid #1a6fb5; }
+  .item { display: flex; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f0f0f0; gap: 10px; }
+  .item:last-child { border-bottom: none; }
+  .cb { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; accent-color: #1a6fb5; cursor: pointer; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-id { font-size: 11px; color: #999; background: #f5f5f5; padding: 1px 6px; border-radius: 3px; margin-right: 6px; }
+  .item-name { font-size: 14px; color: #333; font-weight: 500; }
+  .item-desc { font-size: 12px; color: #888; margin-top: 4px; line-height: 1.6; }
+  .item-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+  .tag-blue { background: #e8f4fd; color: #1a6fb5; }
+  .tag-red { background: #fef0f0; color: #e74c3c; }
+  .tag-green { background: #eafaf1; color: #27ae60; }
+  .tag-gray { background: #f5f5f5; color: #999; }
+  .tag-orange { background: #fff4e6; color: #e67e22; }
+  .thumb-row { display: flex; gap: 10px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .thumb { flex-shrink: 0; width: 100px; height: 70px; border-radius: 6px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #999; border: 1px solid #e0e0e0; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .summary-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e8e8e8; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 100; }
+  .summary-text { font-size: 13px; color: #666; }
+  .summary-text b { color: #1a6fb5; }
+  .btn-export { background: #1a6fb5; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  .btn-export:hover { background: #0d4d8a; }
+  .paid-note { font-size: 11px; color: #e67e22; margin-left: 4px; }
+  body { padding-bottom: 60px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>带班运营服务菜单</h1>
+  <p>请在对应选项打勾，可多选。勾选后底部可导出结果。</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">课前准备</div>
+  <div class="tab" onclick="switchTab(1)">课中运营</div>
+  <div class="tab" onclick="switchTab(2)">课后管理</div>
+  <div class="tab" onclick="switchTab(3)">省外专属</div>
+</div>
+
+<!-- Tab 0: 课前准备 -->
+<div class="tab-content" id="tab-0">
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">1.1 会场布置 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="1.1.1"><div class="item-body"><span class="item-id">1.1.1</span><span class="item-name">课桌式</span><div class="item-desc">标准教室排列，面向讲台，适合大班授课</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.1.2"><div class="item-body"><span class="item-id">1.1.2</span><span class="item-name">U型式</span><div class="item-desc">围合U型布局，便于师生互动与小组讨论</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.1.3"><div class="item-body"><span class="item-id">1.1.3</span><span class="item-name">回字形</span><div class="item-desc">四面围合布局，增强平等交流氛围</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.1.4"><div class="item-body"><span class="item-id">1.1.4</span><span class="item-name">岛屿式</span><div class="item-desc">分组岛屿布局，适合工作坊、沙盘推演等沉浸式学习</div><div class="item-tags"><span class="tag tag-green">小课类</span><span class="tag tag-green">重点班次</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">1.2 视觉物料定制 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="sub-title">A. 席签（桌签）</div>
+      <div class="item"><input type="checkbox" class="cb" data-id="A1"><div class="item-body"><span class="item-id">A1</span><span class="item-name">行政类标准席签</span><div class="item-desc">CICO/TITD蓝色商务风格，印有"交筑通途 投启华章"标语</div><div class="thumb-row"><div class="thumb"><img src="images/行政类台签.jpg" alt="行政类标准席签"></div></div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">省内企业培训</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="A2"><div class="item-body"><span class="item-id">A2</span><span class="item-name">小课类席签</span><div class="item-desc">浙江交投学院风格，融入个人格言与漫画插图，氛围轻松活泼</div><div class="thumb-row"><div class="thumb"><img src="images/小课类台签.png" alt="小课类席签"></div></div><div class="item-tags"><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="A3"><div class="item-body"><span class="item-id">A3</span><span class="item-name">重点班次-服务区经理人席签</span><div class="item-desc">服务区主题定制，蓝色调，印有"一方服务区，守人间烟火，暖岁岁归途"</div><div class="thumb-row"><div class="thumb"><img src="images/重点班次桌签-服务区经理人.png" alt="服务区经理人席签"></div></div><div class="item-tags"><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="A4"><div class="item-body"><span class="item-id">A4</span><span class="item-name">重点班次-企业家班席签</span><div class="item-desc">蓝绿渐变风格，印有"交投企业家研修班"标识，定位高端</div><div class="thumb-row"><div class="thumb"><img src="images/重点班次桌签-企业家班.jpg" alt="企业家班席签"></div></div><div class="item-tags"><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="A5"><div class="item-body"><span class="item-id">A5</span><span class="item-name">党政类席签</span><div class="item-desc">红金配色，庄重典雅，融入党徽与交通强国元素</div><div class="thumb-row"><div class="thumb"><img src="images/图片1.png" alt="党政类席签"></div></div><div class="item-tags"><span class="tag tag-red">党建类</span></div></div></div>
+      <div class="sub-title">B. 学员手册</div>
+      <div class="item"><input type="checkbox" class="cb" data-id="B1"><div class="item-body"><span class="item-id">B1</span><span class="item-name">通用版本学员手册</span><div class="item-desc">含目录、学习贴士、学习公约、学识日历、学友名录、知行小记、浙江交投学院介绍</div><div class="thumb-row"><div class="thumb"><img src="images/学员手册模板（通用版本）.png" alt="通用版本学员手册封面"></div></div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">省内企业培训</span><span class="tag tag-gray">通用班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="B2"><div class="item-body"><span class="item-id">B2</span><span class="item-name">党建版本学员手册</span><div class="item-desc">通用版本基础上，风格适配党建培训调性</div><div class="thumb-row"><div class="thumb"><img src="images/学员手册模板（党建）.png" alt="党建版本学员手册封面"></div></div><div class="item-tags"><span class="tag tag-red">党建类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="B3"><div class="item-body"><span class="item-id">B3</span><span class="item-name">重点班次-服务区经理人学员手册</span><div class="item-desc">针对服务区经理人班次定制内容，融入服务区运营特色</div><div class="thumb-row"><div class="thumb"><img src="images/重点班次-服务区经理人学员手册.png" alt="服务区经理人学员手册封面"></div></div><div class="item-tags"><span class="tag tag-orange">重点班次</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">1.3 社群与班委建立 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="1.3.1"><div class="item-body"><span class="item-id">1.3.1</span><span class="item-name">社群运营</span><div class="item-desc">提前一周建群，发布群公告（注意事项/天气/交通），每日晨间新闻播报，维护学习氛围</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.3.2"><div class="item-body"><span class="item-id">1.3.2</span><span class="item-name">创建班委</span><div class="item-desc">提前确定或现场选举班长/副班长/学习委员/纪律委员等，协助班级管理</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.3.3"><div class="item-body"><span class="item-id">1.3.3</span><span class="item-name">分组PK</span><div class="item-desc">开课前确定分组，制定加分/扣分规则，营造良性竞争氛围，准备PK物料及奖励</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">1.4 班前视频 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="1.4.1"><div class="item-body"><span class="item-id">1.4.1</span><span class="item-name">《交投集团介绍视频》</span><div class="item-desc">课前播放，建立整体认知，强化战略宣贯，宣传推广交投集团</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">党建类</span><span class="tag tag-blue">小课类</span><span class="tag tag-blue">重点班次</span><span class="tag tag-blue">省内/省外</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.4.2"><div class="item-body"><span class="item-id">1.4.2</span><span class="item-name">《三才之音系列视频》</span><div class="item-desc">课中播放，企业文化输出，鼓励个人故事展现，轻松有趣传递企业文化</div><div class="item-tags"><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-blue">省外企业培训</span><span class="tag tag-gray">新员工入职</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.4.3"><div class="item-body"><span class="item-id">1.4.3</span><span class="item-name">《各校区及实训基地介绍视频》</span><div class="item-desc">课中播放，推广教学环境，为后续大项目引流</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-blue">专业技术类</span><span class="tag tag-blue">省内企业培训</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.4.4"><div class="item-body"><span class="item-id">1.4.4</span><span class="item-name">红色经典影片片段</span><div class="item-desc">课中播放红色经典影片片段，党建文化输出，强化党性教育</div><div class="item-tags"><span class="tag tag-red">党建类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="1.4.5"><div class="item-body"><span class="item-id">1.4.5</span><span class="item-name">《杭州西湖十景介绍》</span><div class="item-desc">课前/课中播放，杭州文化输出，感受杭城之美</div><div class="item-tags"><span class="tag tag-blue">省外企业培训</span><span class="tag tag-blue">杭州班次</span></div></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tab 1: 课中运营 -->
+<div class="tab-content" id="tab-1" style="display:none;">
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">2.1 每日金句 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="2.1.1"><div class="item-body"><span class="item-id">2.1.1</span><span class="item-name">金句品牌化设计</span><div class="item-desc">提炼当日课程金句，结合培训地城市特色（杭州西湖、深圳前海等），设计高级感图片</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.1.2"><div class="item-body"><span class="item-id">2.1.2</span><span class="item-name">杭州红色印记融入</span><div class="item-desc">金句设计中融入杭州红色印记（五四宪法陈列馆等）</div><div class="item-tags"><span class="tag tag-red">党建类</span><span class="tag tag-gray">省外班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.1.3"><div class="item-body"><span class="item-id">2.1.3</span><span class="item-name">金句社群化传播</span><div class="item-desc">金句海报发至学员群，引导学员分享朋友圈，品牌双重曝光</div><div class="item-tags"><span class="tag tag-green">小课类</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">2.2 班级氛围营造 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.1"><div class="item-body"><span class="item-id">2.2.1</span><span class="item-name">破冰互动</span><div class="item-desc">正式开课前或课余时间破冰小游戏（室内/室外），可邀请专业团建策划团队</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.2"><div class="item-body"><span class="item-id">2.2.2</span><span class="item-name">主题化趣味破冰</span><div class="item-desc">结合沙盘主题定制写有学员名字的专属物卡，取代普通纸片</div><div class="item-tags"><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.3"><div class="item-body"><span class="item-id">2.2.3</span><span class="item-name">班前一刻钟</span><div class="item-desc">上课前15分钟，由班级学员上台分享与主题相关内容、进行自我介绍、解读行业政策或分享实战案例</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.4"><div class="item-body"><span class="item-id">2.2.4</span><span class="item-name">互动问答</span><div class="item-desc">培训期间对所学知识抽问，回答正确发放小礼品，班主任提前筛选知识点</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.5"><div class="item-body"><span class="item-id">2.2.5</span><span class="item-name">读书分享</span><div class="item-desc">培训期间组织读书并交流分享，每组派代表发言</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.6"><div class="item-body"><span class="item-id">2.2.6</span><span class="item-name">趣味辩论</span><div class="item-desc">培训中增设趣味辩论环节，提前分组、准备议题，安排主持人控场</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.7"><div class="item-body"><span class="item-id">2.2.7</span><span class="item-name">班级共创</span><div class="item-desc">发布视频剪辑等共同任务，分组协作产出并展示</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.8"><div class="item-body"><span class="item-id">2.2.8</span><span class="item-name">经典诵读</span><div class="item-desc">晨间或晚间诵读诗词/经典文章，提前发放诵读内容</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.9"><div class="item-body"><span class="item-id">2.2.9</span><span class="item-name">歌声嘹亮<span class="paid-note">▲有偿</span></span><div class="item-desc">晚间唱歌活动（18:00-21:00，200元/次），促进学员交流</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">▲有偿</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.10"><div class="item-body"><span class="item-id">2.2.10</span><span class="item-name">人才测评</span><div class="item-desc">通过专业测评工具开展训前需求诊断+训后效果评估，制作学员可视化培训成果对比</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.11"><div class="item-body"><span class="item-id">2.2.11</span><span class="item-name">素质拓展<span class="paid-note">▲有偿</span></span><div class="item-desc">团建小游戏/户外拓展，提前确定时间地点形式，安排交通并购买保险；可邀请专业团队</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">▲有偿</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.12"><div class="item-body"><span class="item-id">2.2.12</span><span class="item-name">行动学习</span><div class="item-desc">完成课题任务，形成可落地的初步报告或方案，安排课堂汇报</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.13"><div class="item-body"><span class="item-id">2.2.13</span><span class="item-name">转训课堂</span><div class="item-desc">培训中或结束后安排学员进行培训成果的转化分享</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.2.14"><div class="item-body"><span class="item-id">2.2.14</span><span class="item-name">定制服务</span><div class="item-desc">根据培训主题需要定制方案并执行</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">2.3 课间运营 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="2.3.1"><div class="item-body"><span class="item-id">2.3.1</span><span class="item-name">课间茶歇</span><div class="item-desc">课间提供茶歇点心与饮品，校区统一准备，带班老师/项目经理自行选择是否提供</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.3.2"><div class="item-body"><span class="item-id">2.3.2</span><span class="item-name">课后伴手礼-小食伴手礼</span><div class="item-desc">培训结束后发放特色小食伴手礼（如杭州特产点心等）</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="2.3.3"><div class="item-body"><span class="item-id">2.3.3</span><span class="item-name">课后伴手礼-文创伴手礼</span><div class="item-desc">培训结束后发放文创伴手礼（如西湖主题书签、明信片、定制笔记本等）</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tab 2: 课后管理 -->
+<div class="tab-content" id="tab-2" style="display:none;">
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">3.1 积分与评估 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="3.1.1"><div class="item-body"><span class="item-id">3.1.1</span><span class="item-name">积分运营</span><div class="item-desc">按评分规则记录学员表现，每日公布积分，作为评选优秀学员依据，结业分发小礼品</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.1.2"><div class="item-body"><span class="item-id">3.1.2</span><span class="item-name">学员建档</span><div class="item-desc">记录学员培训期间表现（参考积分规则），建立学员档案</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.1.3"><div class="item-body"><span class="item-id">3.1.3</span><span class="item-name">学习评估</span><div class="item-desc">每日课后收集学习日志，课程结束后安排评估（人数少现场评，人数多线上评）</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">3.2 特色班级活动 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="3.2.1"><div class="item-body"><span class="item-id">3.2.1</span><span class="item-name">城市主题游</span><div class="item-desc">如"深圳改革开放主题游"，将培训与城市精神、标杆企业参访融合，打造"移动课堂"</div><div class="item-tags"><span class="tag tag-blue">行政类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.2.2"><div class="item-body"><span class="item-id">3.2.2</span><span class="item-name">集体生日（一般）</span><div class="item-desc">培训期间为当月生日学员举办庆生活动，提前准备蛋糕等物料，可安排摄影</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.2.3"><div class="item-body"><span class="item-id">3.2.3</span><span class="item-name">集体生日（政治生日）</span><div class="item-desc">为当月过政治生日的学员举办仪式感庆生活动，准备出生当天《人民日报》头版等时代情怀礼物</div><div class="item-tags"><span class="tag tag-red">党建类</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.2.4"><div class="item-body"><span class="item-id">3.2.4</span><span class="item-name">节日关怀</span><div class="item-desc">创造班级共同过节气氛（中秋节月饼、端午节粽子、冬至饺子等），提前确认形式、准备物料</div><div class="item-tags"><span class="tag tag-blue">行政类</span><span class="tag tag-red">党建类</span><span class="tag tag-green">小课类</span><span class="tag tag-orange">重点班次</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="3.2.5"><div class="item-body"><span class="item-id">3.2.5</span><span class="item-name">党性教育</span><div class="item-desc">以合唱红歌、观看红色影片等形式强化党性教育，课前/餐前红歌合唱，课余观看红色影片</div><div class="item-tags"><span class="tag tag-red">党建类</span></div></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tab 3: 省外专属 -->
+<div class="tab-content" id="tab-3" style="display:none;">
+
+  <div class="section">
+    <div class="section-title" onclick="toggleSection(this)">四、省外班次专属 <span class="arrow">▼</span></div>
+    <div class="section-body">
+      <div class="item"><input type="checkbox" class="cb" data-id="4.1"><div class="item-body"><span class="item-id">4.1</span><span class="item-name">杭州文化沉浸式体验</span><div class="item-desc">课前播放"西湖十景"视频 + 课中金句海报融入西湖/运河/西溪元素 + 伴手礼（西湖主题文创小礼，如书签、明信片）</div><div class="item-tags"><span class="tag tag-blue">行政类省外</span></div></div></div>
+      <div class="item"><input type="checkbox" class="cb" data-id="4.2"><div class="item-body"><span class="item-id">4.2</span><span class="item-name">红船精神与杭州文化融合</span><div class="item-desc">每日金句融入杭州红色印记（五四宪法陈列馆等）+ 集体生日赠送西湖荷花图案定制贺卡/书签，寓意"清廉高洁"</div><div class="item-tags"><span class="tag tag-red">党建类省外</span></div></div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="summary-bar">
+  <div class="summary-text">已选 <b id="checkCount">0</b> 项服务</div>
+  <button class="btn-export" onclick="exportResult()">导出勾选结果</button>
+</div>
+
+<script>
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', j===i));
+  document.querySelectorAll('.tab-content').forEach((c,j) => c.style.display = j===i ? '' : 'none');
+}
+function toggleSection(el) {
+  el.classList.toggle('collapsed');
+  el.nextElementSibling.classList.toggle('hidden');
+}
+document.querySelectorAll('.cb').forEach(cb => {
+  cb.addEventListener('change', () => {
+    document.getElementById('checkCount').textContent = document.querySelectorAll('.cb:checked').length;
+  });
+});
+function exportResult() {
+  const checked = [];
+  document.querySelectorAll('.cb:checked').forEach(cb => {
+    const item = cb.closest('.item');
+    const id = cb.dataset.id;
+    const name = item.querySelector('.item-name').textContent.trim();
+    checked.push(id + ' ' + name);
+  });
+  if (!checked.length) { alert('请先勾选服务项'); return; }
+  let txt = '带班运营服务勾选结果\n' + new Date().toLocaleDateString() + '\n\n';
+  checked.forEach(c => txt += '✓ ' + c + '\n');
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '带班运营服务勾选结果.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
